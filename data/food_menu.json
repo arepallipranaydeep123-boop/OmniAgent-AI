@@ -1,0 +1,102 @@
+[
+    {
+        "id": "S001",
+        "platform": "swiggy",
+        "restaurant": "Demo Biryani House",
+        "food": "Chicken Biryani",
+        "price": 199,
+        "rating": 4.3,
+        "delivery_fee": 30,
+        "vegetarian": false
+    },
+    {
+        "id": "S002",
+        "platform": "swiggy",
+        "restaurant": "Demo Royal Kitchen",
+        "food": "Chicken Biryani",
+        "price": 249,
+        "rating": 4.6,
+        "delivery_fee": 25,
+        "vegetarian": false
+    },
+    {
+        "id": "Z001",
+        "platform": "zomato",
+        "restaurant": "Demo Biryani House",
+        "food": "Chicken Biryani",
+        "price": 189,
+        "rating": 4.3,
+        "delivery_fee": 25,
+        "vegetarian": false
+    },
+    {
+        "id": "Z002",
+        "platform": "zomato",
+        "restaurant": "Demo Spice Kitchen",
+        "food": "Chicken Biryani",
+        "price": 219,
+        "rating": 4.5,
+        "delivery_fee": 20,
+        "vegetarian": false
+    },
+    {
+        "id": "S003",
+        "platform": "swiggy",
+        "restaurant": "Demo Pizza Corner",
+        "food": "Veg Pizza",
+        "price": 149,
+        "rating": 4.2,
+        "delivery_fee": 35,
+        "vegetarian": true
+    },
+    {
+        "id": "Z003",
+        "platform": "zomato",
+        "restaurant": "Demo Pizza Corner",
+        "food": "Veg Pizza",
+        "price": 159,
+        "rating": 4.2,
+        "delivery_fee": 20,
+        "vegetarian": true
+    },
+    {
+        "id": "S004",
+        "platform": "swiggy",
+        "restaurant": "Demo Burger Hub",
+        "food": "Chicken Burger",
+        "price": 129,
+        "rating": 4.1,
+        "delivery_fee": 30,
+        "vegetarian": false
+    },
+    {
+        "id": "Z004",
+        "platform": "zomato",
+        "restaurant": "Demo Burger Hub",
+        "food": "Chicken Burger",
+        "price": 119,
+        "rating": 4.1,
+        "delivery_fee": 25,
+        "vegetarian": false
+    },
+    {
+        "id": "S005",
+        "platform": "swiggy",
+        "restaurant": "Demo Veg Kitchen",
+        "food": "Veg Biryani",
+        "price": 139,
+        "rating": 4.4,
+        "delivery_fee": 25,
+        "vegetarian": true
+    },
+    {
+        "id": "Z005",
+        "platform": "zomato",
+        "restaurant": "Demo Veg Kitchen",
+        "food": "Veg Biryani",
+        "price": 129,
+        "rating": 4.4,
+        "delivery_fee": 30,
+        "vegetarian": true
+    }
+]

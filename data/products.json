@@ -1,0 +1,74 @@
+[
+    {
+        "id": "A001",
+        "name": "Demo Smartphone X1",
+        "category": "smartphone",
+        "platform": "amazon",
+        "price": 15999,
+        "rating": 4.3,
+        "stock": true
+    },
+    {
+        "id": "F001",
+        "name": "Demo Smartphone X1",
+        "category": "smartphone",
+        "platform": "flipkart",
+        "price": 14999,
+        "rating": 4.2,
+        "stock": true
+    },
+    {
+        "id": "A002",
+        "name": "Demo Smartphone X2",
+        "category": "smartphone",
+        "platform": "amazon",
+        "price": 18999,
+        "rating": 4.5,
+        "stock": true
+    },
+    {
+        "id": "F002",
+        "name": "Demo Smartphone X2",
+        "category": "smartphone",
+        "platform": "flipkart",
+        "price": 17999,
+        "rating": 4.4,
+        "stock": true
+    },
+    {
+        "id": "A003",
+        "name": "Demo Laptop Pro",
+        "category": "laptop",
+        "platform": "amazon",
+        "price": 49999,
+        "rating": 4.4,
+        "stock": true
+    },
+    {
+        "id": "F003",
+        "name": "Demo Laptop Pro",
+        "category": "laptop",
+        "platform": "flipkart",
+        "price": 47999,
+        "rating": 4.3,
+        "stock": true
+    },
+    {
+        "id": "A004",
+        "name": "Demo Wireless Headphones",
+        "category": "headphones",
+        "platform": "amazon",
+        "price": 1999,
+        "rating": 4.2,
+        "stock": true
+    },
+    {
+        "id": "F004",
+        "name": "Demo Wireless Headphones",
+        "category": "headphones",
+        "platform": "flipkart",
+        "price": 1799,
+        "rating": 4.1,
+        "stock": true
+    }
+]
