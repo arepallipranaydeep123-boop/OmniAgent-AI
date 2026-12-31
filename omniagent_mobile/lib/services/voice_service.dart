@@ -23,18 +23,16 @@ class VoiceService {
 
     final matches = locales.where(
       (locale) =>
-          locale.localeId.replaceAll('_', '-')
-              .toLowerCase() == language.toLowerCase(),
+          locale.localeId.replaceAll('_', '-').toLowerCase() ==
+          language.toLowerCase(),
     );
 
     if (matches.isEmpty) {
-      throw Exception(
-        'Selected speech language unavailable',
-      );
+      throw Exception('Selected speech language unavailable');
     }
 
     await speech.listen(
-      localeId: matches.first.localeId,
+      listenOptions: SpeechListenOptions(localeId: matches.first.localeId),
       onResult: (result) {
         onResult(result.recognizedWords);
       },
@@ -45,16 +43,11 @@ class VoiceService {
     await speech.stop();
   }
 
-  Future<void> speak(
-    String text,
-    String language,
-  ) async {
+  Future<void> speak(String text, String language) async {
     final available = await tts.isLanguageAvailable(language);
 
     if (available != true) {
-      throw Exception(
-        'Speech language unavailable',
-      );
+      throw Exception('Speech language unavailable');
     }
 
     await tts.setLanguage(language);

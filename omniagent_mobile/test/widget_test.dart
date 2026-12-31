@@ -6,14 +6,15 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:omniagent_mobile/main.dart';
 
 void main() {
-  testWidgets('OmniAgent app displays the login screen',
-      (WidgetTester tester) async {
+  testWidgets('OmniAgent app displays the splash screen', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const OmniAgentApp());
 
-    expect(find.text('OmniAgent AI'), findsOneWidget);
-    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }

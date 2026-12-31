@@ -1,10 +1,13 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
+import 'session_storage.dart';
 
 class ApiService {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000',
+    defaultValue: 'https://omniagent-ai-1-jazf.onrender.com',
   );
 
   static const String chatPath = '/api/v1/command';
@@ -12,20 +15,14 @@ class ApiService {
   static String? accessToken;
 
   // User login
-  static Future<void> login(
-    String email,
-    String password,
-  ) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/api/v1/auth/login'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-      }),
-    ).timeout(const Duration(seconds: 30));
+  static Future<void> login(String email, String password) async {
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/api/v1/auth/login'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'email': email, 'password': password}),
+        )
+        .timeout(const Duration(seconds: 30));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -37,49 +34,88 @@ class ApiService {
       }
 
       accessToken = token;
+
+      final refreshToken = data['refresh_token'];
+
+      if (refreshToken is String && refreshToken.isNotEmpty) {
+        await SessionStorage.saveRefreshToken(refreshToken);
+      }
     } else {
-      throw Exception(
-        'Login failed: ${response.statusCode}',
-      );
+      throw Exception('Login failed: ${response.statusCode}');
     }
   }
 
-  // Execute AI command
-  static Future<String> sendMessage(
-    String message,
-  ) async {
-    if (accessToken == null) {
-      throw Exception('Please login first');
+  static Future<bool> refreshSession() async {
+    final refreshToken = await SessionStorage.getRefreshToken();
+
+    if (refreshToken == null) {
+      return false;
     }
 
-    final response = await http.post(
-      Uri.parse('$baseUrl$chatPath'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $accessToken',
-      },
-      body: jsonEncode({
-        'command': message,
-        'language': 'auto',
-        'save_history': true,
-      }),
-    ).timeout(const Duration(seconds: 120));
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/api/v1/auth/refresh'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'refresh_token': refreshToken}),
+        )
+        .timeout(const Duration(seconds: 120));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
 
-      return (
-        data['message'] ??
-        'No AI response received'
-      ).toString();
+      final newAccessToken = data['access_token'];
+      final newRefreshToken = data['refresh_token'];
+
+      if (newAccessToken is! String || newRefreshToken is! String) {
+        throw Exception('Invalid session response');
+      }
+
+      await SessionStorage.saveRefreshToken(newRefreshToken);
+
+      accessToken = newAccessToken;
+
+      return true;
+    }
+
+    if (response.statusCode == 400 || response.statusCode == 401) {
+      await logout();
+      return false;
+    }
+
+    throw Exception('Session refresh failed: ${response.statusCode}');
+  }
+
+  // Execute AI command
+  static Future<String> sendMessage(String message) async {
+    if (accessToken == null) {
+      throw Exception('Please login first');
+    }
+
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl$chatPath'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $accessToken',
+          },
+          body: jsonEncode({
+            'command': message,
+            'language': 'auto',
+            'save_history': true,
+          }),
+        )
+        .timeout(const Duration(seconds: 120));
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      return (data['message'] ?? 'No AI response received').toString();
     }
 
     if (response.statusCode == 401) {
-      logout();
+      await logout();
 
-      throw Exception(
-        'Session expired. Please login again.',
-      );
+      throw Exception('Session expired. Please login again.');
     }
 
     String detail = 'Unknown error';
@@ -96,7 +132,8 @@ class ApiService {
   }
 
   // Logout
-  static void logout() {
+  static Future<void> logout() async {
     accessToken = null;
+    await SessionStorage.clear();
   }
 }

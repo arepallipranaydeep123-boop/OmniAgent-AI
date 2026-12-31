@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../services/app_launcher.dart';
 import '../services/api_service.dart';
+import '../services/native_app_service.dart';
 import '../services/voice_service.dart';
 import 'login_screen.dart';
 
@@ -61,8 +63,22 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (message.isEmpty || loading) return;
 
+    final launchCommands = {
+      'open youtube': 'youtube',
+      'open gmail': 'gmail',
+      'open instagram': 'instagram',
+      'open maps': 'maps',
+      'open swiggy': 'swiggy',
+      'open zomato': 'zomato',
+      'open bookmyshow': 'bookmyshow',
+    };
+    final appName = launchCommands[message.toLowerCase().trim()];
+
     setState(() {
       messages.add({'role': 'user', 'text': message});
+      if (appName != null) {
+        messages.add({'role': 'assistant', 'text': 'Opening $appName.'});
+      }
 
       loading = true;
     });
@@ -70,6 +86,25 @@ class _ChatScreenState extends State<ChatScreen> {
     controller.clear();
 
     try {
+      if (appName != null) {
+        final opened = await NativeAppService.openApp(appName);
+
+        if (!opened) {
+          final fallbackOpened = await AppLauncher.openApp(appName);
+
+          if (!fallbackOpened && mounted) {
+            setState(() {
+              messages.add({
+                'role': 'assistant',
+                'text': 'Could not open $appName.',
+              });
+            });
+          }
+        }
+
+        return;
+      }
+
       final answer = await ApiService.sendMessage(message);
 
       if (!mounted) return;
@@ -81,7 +116,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
 
       if (ApiService.accessToken == null) {
-        logout();
+        await logout();
         return;
       }
 
@@ -95,9 +130,10 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  void logout() {
-    ApiService.logout();
+  Future<void> logout() async {
+    await ApiService.logout();
 
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
