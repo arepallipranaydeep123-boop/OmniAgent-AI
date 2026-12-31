@@ -1,3 +1,4 @@
+from backend.gmail_oauth import register_gmail_routes
 from fastapi import File, UploadFile, Form
 from backend.vision_service import analyze_image
 import logging
@@ -378,3 +379,8 @@ def health():
         "status": "healthy",
         "application": "OmniAgent AI"
     }
+register_gmail_routes(
+    app,
+    get_current_user,
+    rate_limit
+)
