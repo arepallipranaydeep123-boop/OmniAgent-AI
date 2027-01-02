@@ -62,27 +62,36 @@ def db():
     if not ca_file.is_absolute():
         ca_file = BASE_DIR / ca_file
 
+    database_url = (
+        os.getenv("GMAIL_DATABASE_URL")
+        or os.getenv("DATABASE_URL")
+    )
+
+    if not database_url:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Missing configuration: "
+                "GMAIL_DATABASE_URL or DATABASE_URL"
+            )
+        )
+
     try:
-
         return psycopg.connect(
-
-            config("GMAIL_DATABASE_URL"),
-
+            database_url,
             sslmode="verify-full",
-
             sslrootcert=str(ca_file),
-
             connect_timeout=10
-
         )
 
     except psycopg.Error:
+        import logging
+        logging.exception("Gmail PostgreSQL connection failed")
 
         raise HTTPException(
             status_code=503,
             detail="Gmail database unavailable"
         ) from None
-
 
 # Token encryption
 
