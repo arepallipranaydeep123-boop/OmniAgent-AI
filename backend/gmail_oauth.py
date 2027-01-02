@@ -161,22 +161,18 @@ def private_json(data):
 # Google API requests
 
 def google_request(method, url, **kwargs):
+    import logging
 
     try:
-
         response = httpx.request(
-
             method,
-
             url,
-
             timeout=20,
-
             **kwargs
-
         )
 
     except httpx.RequestError:
+        logging.exception("Google service connection failed")
 
         raise HTTPException(
             status_code=503,
@@ -184,6 +180,13 @@ def google_request(method, url, **kwargs):
         ) from None
 
     if response.status_code >= 400:
+        logging.error(
+            "Google API error: method=%s endpoint=%s status=%s response=%s",
+            method,
+            url.split("?")[0],
+            response.status_code,
+            response.text[:1000]
+        )
 
         raise HTTPException(
             status_code=502,
