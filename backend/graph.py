@@ -19,6 +19,8 @@ class AgentState(TypedDict, total=False):
 
     language: str
 
+    user_id: str | None
+
     route: RouteDecision
 
     result: dict
@@ -81,7 +83,9 @@ def chat_node(state: AgentState):
 def application_node(state: AgentState):
 
     result = prepare_application_action(
-        state["route"]
+        state["route"],
+        user_id=state.get("user_id"),
+        command=state["command"]
     )
 
     return {
@@ -138,13 +142,16 @@ agent = builder.compile()
 
 def run_command(
     command: str,
-    language: str = "auto"
+    language: str = "auto",
+    user_id: str | None = None
 ):
 
     return agent.invoke({
 
         "command": command,
 
-        "language": language
+        "language": language,
+
+        "user_id": user_id
 
     })

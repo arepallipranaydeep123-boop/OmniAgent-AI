@@ -1,7 +1,11 @@
 import os
+import re
 import httpx
 
+from fastapi import HTTPException
+
 from backend.schemas import RouteDecision
+from backend.gmail_oauth import read_gmail_messages
 
 
 SUPPORTED_APPS = {
@@ -78,8 +82,25 @@ def search_youtube(query: str):
     }
 
 
+def _requested_email_count(command: str, query: str) -> int:
+    text = f"{command} {query}"
+    match = re.search(
+        r"\b(?:latest|lastest|last|recent)\s+(\d{1,2})\b"
+        r"|\b(\d{1,2})\s+(?:latest|lastest|last|recent|emails?|mails?)\b",
+        text,
+        re.IGNORECASE
+    )
+    if not match:
+        return 5
+
+    count = int(match.group(1) or match.group(2))
+    return min(max(count, 1), 10)
+
+
 def prepare_application_action(
-    route: RouteDecision
+    route: RouteDecision,
+    user_id: str | None = None,
+    command: str = ""
 ):
 
     app = route.application
@@ -242,19 +263,54 @@ def prepare_application_action(
     # Gmail authorization
 
     elif app == "gmail" and intent == "read_email":
+        if not user_id:
+            result.update({
+                "message": "Sign in to your account to read Gmail.",
+                "data": {"authorization_required": True}
+            })
+        else:
+            try:
+                emails = read_gmail_messages(
+                    user_id,
+                    _requested_email_count(command, route.query)
+                )
+            except HTTPException as error:
+                not_connected = error.status_code == 404
+                result.update({
+                    "message": (
+                        "Connect Gmail from the Gmail dashboard first."
+                        if not_connected
+                        else str(error.detail)
+                    ),
+                    "data": {
+                        "authorization_required": not_connected
+                    }
+                })
+            else:
+                if emails:
+                    formatted_emails = []
+                    for index, email in enumerate(emails, start=1):
+                        details = [
+                            f"{index}. {email.get('subject') or 'No subject'}"
+                        ]
+                        sender = email.get("from")
+                        date = email.get("date")
+                        if sender:
+                            details.append(f"From: {sender}")
+                        if date:
+                            details.append(f"Date: {date}")
+                        formatted_emails.append("\n".join(details))
+                    message = (
+                        "Here are the latest emails from your Gmail:\n\n"
+                        + "\n\n".join(formatted_emails)
+                    )
+                else:
+                    message = "No recent emails found in your Gmail inbox."
 
-        result.update({
-
-            "message": (
-                "Connect your own Gmail account first. "
-                "Multi-user Gmail authorization "
-                "will be added later."
-            ),
-
-            "data": {
-                "authorization_required": True
-            }
-
-        })
+                result.update({
+                    "status": "answered",
+                    "message": message,
+                    "data": {"emails": emails}
+                })
 
     return result

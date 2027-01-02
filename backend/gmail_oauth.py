@@ -266,6 +266,51 @@ def refresh_google_token(user_id):
     return data["access_token"]
 
 
+def read_gmail_messages(user_id, max_results=5):
+    if not 1 <= max_results <= 10:
+        raise ValueError("max_results must be between 1 and 10")
+
+    access_token = refresh_google_token(user_id)
+    headers = {
+        "Authorization": f"Bearer {access_token}"
+    }
+
+    result = google_request(
+        "GET",
+        GMAIL_API_URL + "/messages",
+        headers=headers,
+        params={
+            "maxResults": max_results,
+            "labelIds": "INBOX"
+        }
+    )
+
+    messages = []
+    for item in result.get("messages", []):
+        message_id = item["id"]
+        data = google_request(
+            "GET",
+            GMAIL_API_URL + "/messages/" + message_id,
+            headers=headers,
+            params={
+                "format": "metadata",
+                "metadataHeaders": ["Subject", "From", "Date"]
+            }
+        )
+
+        metadata = {
+            header["name"].lower(): header["value"]
+            for header in data.get("payload", {}).get("headers", [])
+        }
+        messages.append({
+            "subject": metadata.get("subject", "No subject"),
+            "from": metadata.get("from", ""),
+            "date": metadata.get("date", "")
+        })
+
+    return messages
+
+
 # Register Gmail API endpoints
 
 def register_gmail_routes(
@@ -579,87 +624,7 @@ def register_gmail_routes(
 
         rate_limit(user.user_id)
 
-        access_token = refresh_google_token(
-            user.user_id
-        )
-
-        headers = {
-
-            "Authorization": f"Bearer {access_token}"
-
-        }
-
-        result = google_request(
-
-            "GET",
-
-            GMAIL_API_URL + "/messages",
-
-            headers=headers,
-
-            params={
-
-                "maxResults": 5,
-
-                "labelIds": "INBOX"
-
-            }
-
-        )
-
-        messages = []
-
-        for item in result.get("messages", []):
-
-            message_id = item["id"]
-
-            data = google_request(
-
-                "GET",
-
-                GMAIL_API_URL + "/messages/" + message_id,
-
-                headers=headers,
-
-                params={
-
-                    "format": "metadata",
-
-                    "metadataHeaders": [
-                        "Subject",
-                        "From",
-                        "Date"
-                    ]
-
-                }
-
-            )
-
-            metadata = {
-
-                header["name"].lower(): header["value"]
-
-                for header in data.get(
-                    "payload", {}
-                ).get("headers", [])
-
-            }
-
-            messages.append({
-
-                "subject": metadata.get(
-                    "subject", "No subject"
-                ),
-
-                "from": metadata.get(
-                    "from", ""
-                ),
-
-                "date": metadata.get(
-                    "date", ""
-                )
-
-            })
+        messages = read_gmail_messages(user.user_id)
 
         return private_json({
 

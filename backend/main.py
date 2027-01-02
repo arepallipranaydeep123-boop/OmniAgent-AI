@@ -242,7 +242,9 @@ def command(
 
             command=request.command.strip(),
 
-            language=language
+            language=language,
+
+            user_id=user.user_id
 
         )
 
